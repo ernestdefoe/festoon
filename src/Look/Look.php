@@ -58,6 +58,8 @@ final class Look
         $svg = $changes['svg'] ?? $d['svg'] ?? '';
         $d['svg'] = is_string($svg) && strlen($svg) <= Svg::MAX ? $svg : '';
         $d['size'] = self::int($changes['size'] ?? null, 36, 16, 64);
+        // A discussion to pin while the look is up (Pin\Pinner); 0 for none.
+        $d['pin'] = self::int($changes['pin'] ?? null, 0, 0, 2147483647);
         $d['name'] = mb_substr(trim(strip_tags((string) ($changes['name'] ?? ''))), 0, 60);
 
         if ($d['effect'] === 'fireworks' && ! is_array($d['sky'])) {
@@ -145,6 +147,12 @@ final class Look
     public function size(): int
     {
         return $this->data['size'];
+    }
+
+    /** The discussion to pin while this look is up, or 0. */
+    public function pin(): int
+    {
+        return $this->data['pin'];
     }
 
     /**

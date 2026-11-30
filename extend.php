@@ -11,11 +11,15 @@
  */
 
 use Ernestdefoe\Festoon\Content\AdminPayload;
+use Ernestdefoe\Festoon\Pin;
 use Ernestdefoe\Festoon\Content\InjectFestoon;
 use Ernestdefoe\Festoon\Provider;
 use Ernestdefoe\Festoon\PublishOnEnable;
 use Ernestdefoe\Festoon\Style\Publisher;
 use Flarum\Extend;
+use Flarum\Sticky\Event\DiscussionWasStickied;
+use Flarum\Sticky\Event\DiscussionWasUnstickied;
+use Illuminate\Console\Scheduling\Event;
 
 return [
     (new Extend\Frontend('forum'))
@@ -46,4 +50,18 @@ return [
         ->subscribe(Publisher::class),
 
     new PublishOnEnable(),
+    new Pin\UnpinOnDisable(),
+
+    // Pinning an occasion's discussion needs core's Sticky; without it, none of this runs.
+    (new Extend\Conditional())
+        ->whenExtensionEnabled('flarum-sticky', fn () => [
+            (new Extend\Console())
+                ->command(Pin\SyncPins::class)
+                ->schedule(Pin\SyncPins::class, function (Event $event): void {
+                    $event->everyFiveMinutes()->withoutOverlapping();
+                }),
+            (new Extend\Event())
+                ->listen(DiscussionWasStickied::class, Pin\ReleaseOnModeratorChange::class)
+                ->listen(DiscussionWasUnstickied::class, Pin\ReleaseOnModeratorChange::class),
+        ]),
 ];

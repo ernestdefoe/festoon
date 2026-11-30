@@ -21,7 +21,11 @@ interface Data {
   timezones: string[];
   options: Record<'garland' | 'ornament' | 'corner' | 'hat' | 'effect' | 'motion' | 'speed', string[]>;
   intl: boolean;
+  sticky: boolean;
+  pins: Record<string, string>;
 }
+
+type Found = { id: string; title: string };
 
 const PARTS = ['colors', 'header', 'effects', 'hats', 'ornaments', 'trims'];
 const GROUPS = ['holidays', 'seasons', 'world', 'days', 'custom'];
@@ -76,6 +80,8 @@ export default class FestoonPanel extends Component<Attrs> {
   overrides!: Record<string, Record<string, any>>;
   custom!: Record<string, any>[];
   open: string | null = null;
+  /** The discussion search for each look's pin: what was typed, and what it found. */
+  pinSearch: Record<string, { q: string; found: Found[]; timer?: number }> = {};
 
   oninit(vnode: any) {
     super.oninit(vnode);
@@ -261,6 +267,7 @@ export default class FestoonPanel extends Component<Attrs> {
         )
       ),
       this.ownPicture(look),
+      this.data.sticky && this.pinSection(look),
       this.trimSection(look),
       m('.Festoon-actions', [
         look.group === 'custom'
@@ -358,6 +365,76 @@ export default class FestoonPanel extends Component<Attrs> {
         m('p.helpText', t('edit.motion_help')),
       ],
     ];
+  }
+
+  /** The discussion pinned while the look is up: search by title, pick one, or remove it. */
+  pinSection(look: Look) {
+    const id = look.id;
+    const search = (this.pinSearch[id] ||= { q: '', found: [] });
+    const title = this.data.pins[look.pin];
+
+    const control = look.pin
+      ? m('.Festoon-pinned', [
+          m('i.fas.fa-thumbtack', { 'aria-hidden': 'true' }),
+          m('span.Festoon-pinnedTitle', title || t('edit.pin_missing', { id: look.pin })),
+          m(Button, { className: 'Button Button--link', icon: 'fas fa-times', onclick: () => this.change(id, 'pin', 0) }, t('edit.pin_remove')),
+        ])
+      : [
+          m('input.FormControl.Festoon-pinSearch[type=search]', {
+            value: search.q,
+            placeholder: t('edit.pin_placeholder'),
+            'aria-label': t('edit.pin_label'),
+            oninput: (e: Event) => this.searchDiscussions(id, (e.target as HTMLInputElement).value),
+          }),
+          search.found.length > 0 &&
+            m(
+              'ul.Festoon-pinResults',
+              search.found.map((d) =>
+                m(
+                  'li',
+                  m(
+                    'button.Button.Button--link[type=button]',
+                    {
+                      onclick: () => {
+                        this.data.pins[d.id] = d.title;
+                        this.pinSearch[id] = { q: '', found: [] };
+                        this.change(id, 'pin', Number(d.id));
+                      },
+                    },
+                    d.title
+                  )
+                )
+              )
+            ),
+        ];
+
+    return [this.field(t('edit.pin_label'), control), m('p.helpText', t('edit.pin_help'))];
+  }
+
+  /** Searches discussions by title as the admin types, a moment after they stop. */
+  searchDiscussions(id: string, q: string) {
+    const search = this.pinSearch[id];
+    search.q = q;
+    window.clearTimeout(search.timer);
+    if (q.trim().length < 2) {
+      search.found = [];
+      return;
+    }
+
+    search.timer = window.setTimeout(() => {
+      app
+        .request<{ data: { id: string; attributes: { title: string } }[] }>({
+          method: 'GET',
+          url: app.forum.attribute('apiUrl') + '/discussions',
+          params: { filter: { q }, page: { limit: 6 } },
+        })
+        .then((res) => {
+          // Only the latest search counts.
+          if (search.q !== q) return;
+          search.found = res.data.map((d) => ({ id: d.id, title: d.attributes.title }));
+          m.redraw();
+        });
+    }, 250);
   }
 
   trimSection(look: Look) {

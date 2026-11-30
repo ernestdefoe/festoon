@@ -106,6 +106,17 @@ class Config
         return $this->looks;
     }
 
+    /**
+     * Forget the looks read so far, for a long-lived process or after a save
+     * in the same request; the next call reads the settings again.
+     */
+    public function refresh(): static
+    {
+        $this->looks = null;
+
+        return $this;
+    }
+
     public function look(string $id): ?Look
     {
         return $this->looks()[$id] ?? null;

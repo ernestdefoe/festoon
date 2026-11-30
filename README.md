@@ -44,6 +44,11 @@ names the occasion.
 Fixed-date holidays can move to the day your country keeps them, like
 Christmas on December 24.
 
+**Pin a discussion for an occasion**: with Flarum's Sticky extension on, each
+look can pin a discussion you pick while it's up and unpin it when it ends,
+every year. Festoon never touches a discussion a moderator pinned or changed.
+It runs from your forum's scheduler.
+
 ### Dates that are worked out, not typed in
 
 Easter, Thanksgiving and the holidays from other calendars move every year.
@@ -180,6 +185,7 @@ which almost every host has.
 
 ```bash
 composer update ernestdefoe/festoon
+php flarum migrate
 php flarum cache:clear
 ```
 

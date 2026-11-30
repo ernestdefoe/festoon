@@ -48,7 +48,10 @@
                 "name": "fas fa-holly-berry",
                 "backgroundColor": "#b71c1c",
                 "color": "#fff"
-            }
+            },
+            "optional-dependencies": [
+                "flarum/sticky"
+            ]
         },
         "flarum-cli": {
             "modules": {
@@ -63,6 +66,7 @@
     },
     "require-dev": {
         "flarum/phpstan": "^2.0",
+        "flarum/sticky": "^2.0",
         "flarum/testing": "^2.0"
     },
     "scripts": {

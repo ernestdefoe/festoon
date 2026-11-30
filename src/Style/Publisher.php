@@ -7,7 +7,6 @@ use Ernestdefoe\Festoon\Look\Look;
 use Flarum\Foundation\Event\ClearingCache;
 use Flarum\Settings\Event\Reset;
 use Flarum\Settings\Event\Saved;
-use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Filesystem\Cloud;
@@ -39,7 +38,7 @@ class Publisher
 
     public function __construct(
         Factory $filesystems,
-        protected SettingsRepositoryInterface $settings,
+        protected Config $config,
         protected Files $files,
         protected Cache $cache,
         protected LoggerInterface $log
@@ -104,7 +103,7 @@ class Publisher
 
     /**
      * Every look, with the forum's current settings, read fresh: the Config
-     * singleton may hold the values from before a save in this request.
+     * may hold the values from before a save in this request.
      * A file whose name is already there has the same contents, so it is only
      * written again when $force is set. Nothing here may stop core's cache
      * clear or a settings save: a failure is logged, and pages carry their
@@ -113,7 +112,7 @@ class Publisher
     public function publishAll(bool $force = false): void
     {
         try {
-            $config = new Config($this->settings);
+            $config = $this->config->refresh();
             $parts = $config->parts();
             $files = [];
 

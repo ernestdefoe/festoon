@@ -5,16 +5,19 @@ namespace Ernestdefoe\Festoon\Content;
 use Ernestdefoe\Festoon\Config;
 use Ernestdefoe\Festoon\Look\Catalogue;
 use Ernestdefoe\Festoon\Look\Schedule;
+use Flarum\Discussion\Discussion;
+use Flarum\Extension\ExtensionManager;
 use Flarum\Frontend\Document;
 
 /**
  * What the admin page needs that settings alone cannot give it: every look
  * with its defaults filled in, when each one next runs (worked out here, with
- * the same date code the forum uses), and which one is up today.
+ * the same date code the forum uses), which one is up today, and the titles
+ * of the discussions chosen to pin (one query, only when Sticky is on).
  */
 class AdminPayload
 {
-    public function __construct(protected Config $config, protected Schedule $schedule)
+    public function __construct(protected Config $config, protected Schedule $schedule, protected ExtensionManager $extensions)
     {
     }
 
@@ -36,6 +39,16 @@ class AdminPayload
                 'speed' => Catalogue::SPEEDS,
             ],
             'intl' => extension_loaded('intl'),
+            'sticky' => $sticky = $this->extensions->isEnabled('flarum-sticky'),
+            'pins' => $sticky ? $this->pinTitles() : [],
         ];
+    }
+
+    /** @return array<int, string> discussion id => title */
+    protected function pinTitles(): array
+    {
+        $ids = array_filter(array_map(fn ($look) => $look->pin(), array_values($this->config->looks())));
+
+        return $ids ? Discussion::query()->whereKey(array_unique($ids))->pluck('title', 'id')->all() : [];
     }
 }

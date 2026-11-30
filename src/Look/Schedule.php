@@ -21,10 +21,18 @@ class Schedule
     protected DateTimeZone $tz;
     protected Dates $dates;
 
-    public function __construct(protected Config $config, ?Repository $cache = null)
+    public function __construct(protected Config $config, protected ?Repository $cache = null)
     {
-        $this->tz = new DateTimeZone($config->timezone());
-        $this->dates = new Dates($this->tz, $cache);
+        $this->refresh();
+    }
+
+    /** Read the forum's time zone again, after Config::refresh(). */
+    public function refresh(): static
+    {
+        $this->tz = new DateTimeZone($this->config->timezone());
+        $this->dates = new Dates($this->tz, $this->cache);
+
+        return $this;
     }
 
     public function today(): DateTimeImmutable

@@ -20,4 +20,9 @@
   &-emoji { max-width: 160px; font-size: 20px; }
   &-svg { font-family: var(--font-family-monospace, monospace); font-size: 12px; }
   &-size { max-width: 100px; }
+  &-pinned { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-color); .fa-thumbtack { color: var(--muted-color); } }
+  &-pinnedTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  &-pinResults { list-style: none; margin: 4px 0 0; padding: 4px 0; border-radius: var(--border-radius); background: var(--body-bg); box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+    .Button { display: block; width: 100%; text-align: start; padding: 6px 12px; color: var(--text-color); white-space: normal; &:hover, &:focus-visible { background: var(--control-bg); } }
+  }
 }
