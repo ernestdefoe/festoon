@@ -32,7 +32,7 @@ class Pinner
     /** @return array{pinned: list<int>, unpinned: list<int>} */
     public function sync(?DateTimeImmutable $day = null): array
     {
-        // Fresh settings: a long-lived process may hold the old ones.
+        // Config's cached looks are read again, in case a save changed them.
         $config = $this->config->refresh();
         $schedule = $this->schedule->refresh();
         // The day in the forum's time zone, as the decorations use it.
