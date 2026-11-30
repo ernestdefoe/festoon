@@ -5,7 +5,6 @@ namespace Ernestdefoe\Festoon\Tests\unit;
 use DateTimeImmutable;
 use Ernestdefoe\Festoon\Config;
 use Ernestdefoe\Festoon\Look\Schedule;
-
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

@@ -2,8 +2,8 @@
 
 namespace Ernestdefoe\Festoon\Tests\integration\api;
 
-use Ernestdefoe\Festoon\Style\Publisher;
 use Ernestdefoe\Festoon\PublishOnEnable;
+use Ernestdefoe\Festoon\Style\Publisher;
 use Flarum\Extension\ExtensionManager;
 use Flarum\Foundation\Event\ClearingCache;
 use Flarum\Settings\Event\Reset;

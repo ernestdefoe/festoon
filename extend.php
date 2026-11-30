@@ -11,8 +11,8 @@
  */
 
 use Ernestdefoe\Festoon\Content\AdminPayload;
-use Ernestdefoe\Festoon\Pin;
 use Ernestdefoe\Festoon\Content\InjectFestoon;
+use Ernestdefoe\Festoon\Pin;
 use Ernestdefoe\Festoon\Provider;
 use Ernestdefoe\Festoon\PublishOnEnable;
 use Ernestdefoe\Festoon\Style\Publisher;
