@@ -14,7 +14,12 @@
   &-editor { margin: 12px 0 4px 40px; padding: 16px; border-radius: var(--border-radius); background: var(--control-bg); }
   &-row { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: flex-end; }
   &-field { min-width: 120px; flex: 1; margin-bottom: 8px; input[type=color] { padding: 2px; height: 36px; min-width: 56px; } }
-  &-monthDay { display: flex; gap: 6px; select:first-child { flex: 1; min-width: 0; } select:last-child { width: 72px; flex: none; } }
+  // Core's Select, stretched to its field.
+  .Select { display: flex; align-items: center; width: 100%; select { flex: 1; min-width: 0; width: auto; } .Select-caret { flex: none; } }
+  &-monthDay { display: flex; gap: 6px; .Select:first-child { flex: 1; min-width: 0; } .Select:last-child { width: 72px; flex: none; } }
+  &-editor .helpText { margin: 4px 0 16px; }
+  // On a phone the trim's long choice gets its own line above the colors.
+  @media (max-width: 767.98px) { &-trim > .Festoon-field:first-child { flex-basis: 100%; } }
   &-field:has(.Festoon-monthDay) { flex: 2; min-width: 220px; }
   &-actions { margin-top: 8px; }
   &-emoji { max-width: 160px; font-size: 20px; }

@@ -1,6 +1,7 @@
 import app from 'flarum/admin/app';
 import Component from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
+import Select from 'flarum/common/components/Select';
 import Switch from 'flarum/common/components/Switch';
 
 type Stream = (value?: string) => string;
@@ -144,11 +145,11 @@ export default class FestoonPanel extends Component<Attrs> {
   timezoneField() {
     return m('.Form-group', [
       m('label', t('timezone_label')),
-      m(
-        'select.FormControl',
-        { value: this.attrs.timezone() || this.data.timezone, onchange: (e: Event) => this.attrs.timezone((e.target as HTMLSelectElement).value) },
-        this.data.timezones.map((tz) => m('option', { value: tz }, tz))
-      ),
+      m(Select, {
+        value: this.attrs.timezone() || this.data.timezone,
+        options: Object.fromEntries(this.data.timezones.map((tz) => [tz, tz])),
+        onchange: (v: string) => this.attrs.timezone(v),
+      }),
       m('p.helpText', t('timezone_help')),
     ]);
   }
@@ -277,12 +278,14 @@ export default class FestoonPanel extends Component<Attrs> {
     ]);
   }
 
+  /** Core's Select (its own height and caret), for one of the look's fields. Option keys are words, never numbers. */
   select(look: Look, field: string, options: string[], label: (o: string) => any, className = '') {
-    return m(
-      'select.FormControl' + className,
-      { value: look[field], onchange: this.set(look.id, field) },
-      options.map((o) => m('option', { value: o }, label(o)))
-    );
+    return m(Select, {
+      className,
+      value: look[field],
+      options: Object.fromEntries(options.map((o) => [o, label(o)])),
+      onchange: (v: string) => this.change(look.id, field, v),
+    });
   }
 
   /** A range's two ends, or a holiday's day and how long it is up around it. */
@@ -354,12 +357,12 @@ export default class FestoonPanel extends Component<Attrs> {
         m('.Festoon-row', [
           this.field(
             t('edit.motion_label'),
-            this.select(look, 'motion', this.data.options.motion, (o) => t(`edit.motion_${o}`), '.Festoon-motion')
+            this.select(look, 'motion', this.data.options.motion, (o) => t(`edit.motion_${o}`), 'Festoon-motion')
           ),
           look.motion !== 'none' &&
             this.field(
               t('edit.speed_label'),
-              this.select(look, 'speed', this.data.options.speed, (o) => t(`edit.speed_${o}`), '.Festoon-speed')
+              this.select(look, 'speed', this.data.options.speed, (o) => t(`edit.speed_${o}`), 'Festoon-speed')
             ),
         ]),
         m('p.helpText', t('edit.motion_help')),
@@ -447,20 +450,14 @@ export default class FestoonPanel extends Component<Attrs> {
       this.change(look.id, 'trim', next);
     };
 
-    return m('.Festoon-row', [
+    return m('.Festoon-row.Festoon-trim', [
       this.field(
         t('edit.trim_label'),
-        m(
-          'select.FormControl',
-          {
-            value: kind,
-            onchange: (e: Event) => {
-              const v = (e.target as HTMLSelectElement).value;
-              this.change(look.id, 'trim', v === 'stripe' ? stripes : v);
-            },
-          },
-          ['snow', 'stripe', 'none'].map((o) => m('option', { value: o }, t(`edit.trim_${o}`)))
-        )
+        m(Select, {
+          value: kind,
+          options: Object.fromEntries(['snow', 'stripe', 'none'].map((o) => [o, t(`edit.trim_${o}`)])),
+          onchange: (v: string) => this.change(look.id, 'trim', v === 'stripe' ? stripes : v),
+        })
       ),
       kind === 'stripe' && stripes.map((c, i) => this.field('', m('input.FormControl[type=color]', { value: c, oninput: setStripe(i) }))),
     ]);
@@ -478,17 +475,18 @@ export default class FestoonPanel extends Component<Attrs> {
     );
     const pad = (n: number) => String(n).padStart(2, '0');
 
+    // Keys like "m10" keep their order: JavaScript sorts number-like keys ("10") first.
     return m('.Festoon-monthDay', [
-      m(
-        'select.FormControl',
-        { value: mm, onchange: (e: Event) => onchange(`${(e.target as HTMLSelectElement).value}-${dd}`) },
-        months.map((name, i) => m('option', { value: pad(i + 1) }, name))
-      ),
-      m(
-        'select.FormControl',
-        { value: dd, onchange: (e: Event) => onchange(`${mm}-${(e.target as HTMLSelectElement).value}`) },
-        Array.from({ length: 31 }, (_, i) => m('option', { value: pad(i + 1) }, i + 1))
-      ),
+      m(Select, {
+        value: 'm' + mm,
+        options: Object.fromEntries(months.map((name, i) => ['m' + pad(i + 1), name])),
+        onchange: (v: string) => onchange(`${v.slice(1)}-${dd}`),
+      }),
+      m(Select, {
+        value: 'd' + dd,
+        options: Object.fromEntries(Array.from({ length: 31 }, (_, i) => ['d' + pad(i + 1), String(i + 1)])),
+        onchange: (v: string) => onchange(`${mm}-${v.slice(1)}`),
+      }),
     ]);
   }
 
