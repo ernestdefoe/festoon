@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Tests\unit;
+namespace ErnestDefoe\Festoon\Tests\unit;
 
 use DateTimeZone;
-use Ernestdefoe\Festoon\Calendar\Dates;
+use ErnestDefoe\Festoon\Calendar\Dates;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
 use PHPUnit\Framework\TestCase;

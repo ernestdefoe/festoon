@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Calendar;
+namespace ErnestDefoe\Festoon\Calendar;
 
 /**
  * Where the sun and moon are, to about a minute of arc.

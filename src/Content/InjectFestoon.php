@@ -1,13 +1,13 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Content;
+namespace ErnestDefoe\Festoon\Content;
 
-use Ernestdefoe\Festoon\Config;
-use Ernestdefoe\Festoon\Look\Look;
-use Ernestdefoe\Festoon\Look\Schedule;
-use Ernestdefoe\Festoon\Style\Decorations;
-use Ernestdefoe\Festoon\Style\Palette;
-use Ernestdefoe\Festoon\Style\Publisher;
+use ErnestDefoe\Festoon\Config;
+use ErnestDefoe\Festoon\Look\Look;
+use ErnestDefoe\Festoon\Look\Schedule;
+use ErnestDefoe\Festoon\Style\Decorations;
+use ErnestDefoe\Festoon\Style\Palette;
+use ErnestDefoe\Festoon\Style\Publisher;
 use Flarum\Frontend\Document;
 use Flarum\Http\RequestUtil;
 use Flarum\User\User;

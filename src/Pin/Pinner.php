@@ -1,11 +1,11 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Pin;
+namespace ErnestDefoe\Festoon\Pin;
 
 use Carbon\Carbon;
 use DateTimeImmutable;
-use Ernestdefoe\Festoon\Config;
-use Ernestdefoe\Festoon\Look\Schedule;
+use ErnestDefoe\Festoon\Config;
+use ErnestDefoe\Festoon\Look\Schedule;
 use Flarum\Discussion\Discussion;
 
 /**

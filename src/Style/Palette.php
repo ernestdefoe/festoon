@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Style;
+namespace ErnestDefoe\Festoon\Style;
 
 /**
  * A look's two colours, turned into every CSS variable Flarum derives from them.

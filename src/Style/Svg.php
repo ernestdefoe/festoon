@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Style;
+namespace ErnestDefoe\Festoon\Style;
 
 use DOMDocument;
 use DOMElement;

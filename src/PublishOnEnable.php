@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\Festoon;
+namespace ErnestDefoe\Festoon;
 
-use Ernestdefoe\Festoon\Style\Publisher;
+use ErnestDefoe\Festoon\Style\Publisher;
 use Flarum\Extend\ExtenderInterface;
 use Flarum\Extend\LifecycleInterface;
 use Flarum\Extension\Extension;

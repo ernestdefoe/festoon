@@ -1,11 +1,11 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Look;
+namespace ErnestDefoe\Festoon\Look;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Ernestdefoe\Festoon\Calendar\Dates;
-use Ernestdefoe\Festoon\Config;
+use ErnestDefoe\Festoon\Calendar\Dates;
+use ErnestDefoe\Festoon\Config;
 use Illuminate\Contracts\Cache\Repository;
 
 /**

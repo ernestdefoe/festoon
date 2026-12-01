@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Tests\unit;
+namespace ErnestDefoe\Festoon\Tests\unit;
 
-use Ernestdefoe\Festoon\Look\Catalogue;
-use Ernestdefoe\Festoon\Style\Color;
-use Ernestdefoe\Festoon\Style\Palette;
+use ErnestDefoe\Festoon\Look\Catalogue;
+use ErnestDefoe\Festoon\Style\Color;
+use ErnestDefoe\Festoon\Style\Palette;
 use PHPUnit\Framework\TestCase;
 
 class PaletteTest extends TestCase

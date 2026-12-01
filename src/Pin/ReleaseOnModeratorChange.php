@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Pin;
+namespace ErnestDefoe\Festoon\Pin;
 
 use Flarum\Sticky\Event\DiscussionWasStickied;
 use Flarum\Sticky\Event\DiscussionWasUnstickied;

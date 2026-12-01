@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Tests\unit;
+namespace ErnestDefoe\Festoon\Tests\unit;
 
-use Ernestdefoe\Festoon\Config;
-use Ernestdefoe\Festoon\Style\Decorations;
+use ErnestDefoe\Festoon\Config;
+use ErnestDefoe\Festoon\Style\Decorations;
 use PHPUnit\Framework\TestCase;
 
 class MotionTest extends TestCase

@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\Festoon;
+namespace ErnestDefoe\Festoon;
 
 use Composer\InstalledVersions;
-use Ernestdefoe\Festoon\Look\Catalogue;
-use Ernestdefoe\Festoon\Look\Look;
+use ErnestDefoe\Festoon\Look\Catalogue;
+use ErnestDefoe\Festoon\Look\Look;
 use Flarum\Settings\SettingsRepositoryInterface;
 
 /**

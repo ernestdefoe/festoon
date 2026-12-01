@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Tests\unit;
+namespace ErnestDefoe\Festoon\Tests\unit;
 
-use Ernestdefoe\Festoon\Config;
-use Ernestdefoe\Festoon\Style\Decorations;
-use Ernestdefoe\Festoon\Style\Svg;
+use ErnestDefoe\Festoon\Config;
+use ErnestDefoe\Festoon\Style\Decorations;
+use ErnestDefoe\Festoon\Style\Svg;
 use PHPUnit\Framework\TestCase;
 
 class SvgTest extends TestCase

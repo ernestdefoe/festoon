@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Style;
+namespace ErnestDefoe\Festoon\Style;
 
-use Ernestdefoe\Festoon\Config;
-use Ernestdefoe\Festoon\Look\Look;
+use ErnestDefoe\Festoon\Config;
+use ErnestDefoe\Festoon\Look\Look;
 use Flarum\Foundation\Event\ClearingCache;
 use Flarum\Settings\Event\Reset;
 use Flarum\Settings\Event\Saved;

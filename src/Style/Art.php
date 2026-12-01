@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Style;
+namespace ErnestDefoe\Festoon\Style;
 
 /**
  * The drawings: garlands, ornaments, corner pieces, hats and the snow trim.

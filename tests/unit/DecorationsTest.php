@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Tests\unit;
+namespace ErnestDefoe\Festoon\Tests\unit;
 
-use Ernestdefoe\Festoon\Config;
-use Ernestdefoe\Festoon\Content\InjectFestoon;
-use Ernestdefoe\Festoon\Style\Decorations;
+use ErnestDefoe\Festoon\Config;
+use ErnestDefoe\Festoon\Content\InjectFestoon;
+use ErnestDefoe\Festoon\Style\Decorations;
 use PHPUnit\Framework\TestCase;
 
 class DecorationsTest extends TestCase

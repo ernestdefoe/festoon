@@ -32,12 +32,13 @@
     },
     "autoload": {
         "psr-4": {
-            "Ernestdefoe\\Festoon\\": "src/"
-        }
+            "ErnestDefoe\\Festoon\\": "src/"
+        },
+        "files": ["compat.php"]
     },
     "autoload-dev": {
         "psr-4": {
-            "Ernestdefoe\\Festoon\\Tests\\": "tests/"
+            "ErnestDefoe\\Festoon\\Tests\\": "tests/"
         }
     },
     "extra": {

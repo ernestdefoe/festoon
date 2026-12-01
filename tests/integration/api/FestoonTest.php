@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Tests\integration\api;
+namespace ErnestDefoe\Festoon\Tests\integration\api;
 
-use Ernestdefoe\Festoon\Look\Schedule;
-use Ernestdefoe\Festoon\PublishOnEnable;
-use Ernestdefoe\Festoon\Style\Publisher;
+use ErnestDefoe\Festoon\Look\Schedule;
+use ErnestDefoe\Festoon\PublishOnEnable;
+use ErnestDefoe\Festoon\Style\Publisher;
 use Flarum\Extension\ExtensionManager;
 use Flarum\Foundation\Event\ClearingCache;
 use Flarum\Settings\Event\Reset;

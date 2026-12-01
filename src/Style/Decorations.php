@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Style;
+namespace ErnestDefoe\Festoon\Style;
 
-use Ernestdefoe\Festoon\Look\Look;
+use ErnestDefoe\Festoon\Look\Look;
 
 /**
  * The decoration stylesheet for one look.

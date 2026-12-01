@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Style;
+namespace ErnestDefoe\Festoon\Style;
 
 /**
  * An opaque colour with the handful of LESS colour functions Flarum's theme

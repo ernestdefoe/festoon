@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Content;
+namespace ErnestDefoe\Festoon\Content;
 
-use Ernestdefoe\Festoon\Config;
-use Ernestdefoe\Festoon\Look\Catalogue;
-use Ernestdefoe\Festoon\Look\Schedule;
+use ErnestDefoe\Festoon\Config;
+use ErnestDefoe\Festoon\Look\Catalogue;
+use ErnestDefoe\Festoon\Look\Schedule;
 use Flarum\Discussion\Discussion;
 use Flarum\Extension\ExtensionManager;
 use Flarum\Frontend\Document;

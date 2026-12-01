@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Look;
+namespace ErnestDefoe\Festoon\Look;
 
-use Ernestdefoe\Festoon\Style\Svg;
+use ErnestDefoe\Festoon\Style\Svg;
 
 /**
  * One look, its stored changes laid over its defaults and every value checked.

@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Tests\unit;
+namespace ErnestDefoe\Festoon\Tests\unit;
 
 use Flarum\Settings\SettingsRepositoryInterface;
 

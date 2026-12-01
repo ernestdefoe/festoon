@@ -10,12 +10,12 @@
  * gzipped, and the fireworks script is added only on days that have them.
  */
 
-use Ernestdefoe\Festoon\Content\AdminPayload;
-use Ernestdefoe\Festoon\Content\InjectFestoon;
-use Ernestdefoe\Festoon\Pin;
-use Ernestdefoe\Festoon\Provider;
-use Ernestdefoe\Festoon\PublishOnEnable;
-use Ernestdefoe\Festoon\Style\Publisher;
+use ErnestDefoe\Festoon\Content\AdminPayload;
+use ErnestDefoe\Festoon\Content\InjectFestoon;
+use ErnestDefoe\Festoon\Pin;
+use ErnestDefoe\Festoon\Provider;
+use ErnestDefoe\Festoon\PublishOnEnable;
+use ErnestDefoe\Festoon\Style\Publisher;
 use Flarum\Extend;
 use Flarum\Sticky\Event\DiscussionWasStickied;
 use Flarum\Sticky\Event\DiscussionWasUnstickied;

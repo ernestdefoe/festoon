@@ -1,11 +1,11 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Tests\integration\api;
+namespace ErnestDefoe\Festoon\Tests\integration\api;
 
 use DateTimeImmutable;
-use Ernestdefoe\Festoon\Pin\Pin;
-use Ernestdefoe\Festoon\Pin\Pinner;
-use Ernestdefoe\Festoon\Pin\UnpinOnDisable;
+use ErnestDefoe\Festoon\Pin\Pin;
+use ErnestDefoe\Festoon\Pin\Pinner;
+use ErnestDefoe\Festoon\Pin\UnpinOnDisable;
 use Flarum\Discussion\Discussion;
 use Flarum\Extension\ExtensionManager;
 use Flarum\Settings\SettingsRepositoryInterface;
@@ -200,6 +200,6 @@ class PinsTest extends TestCase
     {
         $scheduled = $this->app()->getContainer()->make('flarum.console.scheduled');
 
-        $this->assertContains(\Ernestdefoe\Festoon\Pin\SyncPins::class, array_column($scheduled, 'command'));
+        $this->assertContains(\ErnestDefoe\Festoon\Pin\SyncPins::class, array_column($scheduled, 'command'));
     }
 }

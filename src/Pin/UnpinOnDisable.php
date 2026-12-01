@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Pin;
+namespace ErnestDefoe\Festoon\Pin;
 
 use Flarum\Extend\ExtenderInterface;
 use Flarum\Extend\LifecycleInterface;

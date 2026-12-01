@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Look;
+namespace ErnestDefoe\Festoon\Look;
 
 /**
  * The looks Festoon ships with.

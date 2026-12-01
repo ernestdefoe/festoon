@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\Festoon\Calendar;
+namespace ErnestDefoe\Festoon\Calendar;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Ernestdefoe\Festoon\Config;
+use ErnestDefoe\Festoon\Config;
 use Illuminate\Contracts\Cache\Repository;
 use IntlCalendar;
 
