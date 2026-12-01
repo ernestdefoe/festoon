@@ -2,6 +2,7 @@
 
 namespace Ernestdefoe\Festoon\Tests\integration\api;
 
+use Ernestdefoe\Festoon\Look\Schedule;
 use Ernestdefoe\Festoon\PublishOnEnable;
 use Ernestdefoe\Festoon\Style\Publisher;
 use Flarum\Extension\ExtensionManager;
@@ -125,9 +126,14 @@ class FestoonTest extends TestCase
 
     public function test_preview_is_for_admins_only(): void
     {
-        $this->assertStringNotContainsString('--primary-color:#b71c1c', $this->page(2, '/?festoon=christmas'));
-        $this->assertStringNotContainsString('--primary-color:#b71c1c', $this->page(null, '/?festoon=christmas'));
-        $this->assertStringContainsString('--primary-color:#b71c1c', $this->page(1, '/?festoon=christmas'));
+        // Preview a look that isn't live today: from December 1 Christmas is
+        // live for everyone, so members would see its color for real.
+        $live = $this->app()->getContainer()->make(Schedule::class)->active()?->id;
+        [$look, $color] = $live === 'christmas' ? ['halloween', '#ba4a00'] : ['christmas', '#b71c1c'];
+
+        $this->assertStringNotContainsString("--primary-color:$color", $this->page(2, "/?festoon=$look"));
+        $this->assertStringNotContainsString("--primary-color:$color", $this->page(null, "/?festoon=$look"));
+        $this->assertStringContainsString("--primary-color:$color", $this->page(1, "/?festoon=$look"));
     }
 
     public function test_a_member_who_turned_decorations_off_keeps_the_colors_only(): void
