@@ -267,6 +267,7 @@ export default class FestoonPanel extends Component<Attrs> {
           )
         )
       ),
+      m('p.helpText', t('edit.slots_help')),
       this.ownPicture(look),
       this.data.sticky && this.pinSection(look),
       this.trimSection(look),
