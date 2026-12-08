@@ -32,6 +32,9 @@ final class Art
 
     public const GARLAND_HEIGHT = 44;
 
+    /** The garland on phones, as a band under the top bar. */
+    public const GARLAND_PHONE_HEIGHT = 28;
+
     /** Whether any part of the drawing moves. */
     public static function moves(string $body): bool
     {

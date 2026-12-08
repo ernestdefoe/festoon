@@ -90,6 +90,15 @@ final class Decorations
                 // hang the garland below it rather than across the scores.
                 .$on.'.has-cfb-ticker-top .App-header::after,'.$on.'.has-cfb-ticker-top .App-navigation::after{top:calc(100% + 36px)}';
             $this->bg($on.'.App-header::after,'.$on.'.App-navigation::after', $garland, 960, Art::GARLAND_HEIGHT, '0 0/960px '.Art::GARLAND_HEIGHT.'px repeat-x');
+
+            // Phones: the top bar is fixed and a page like Notifications
+            // starts right under it, so a hanging garland would lie across
+            // its first rows. There it is a smaller band on the page's own
+            // background, and the page starts below it: nothing is ever under it.
+            $phone = Art::GARLAND_PHONE_HEIGHT;
+            $this->css .= '@media (max-width:767.98px){'
+                .$on.'.App-navigation::after{height:'.$phone.'px;background-size:'.round(960 * $phone / Art::GARLAND_HEIGHT).'px '.$phone.'px;background-color:var(--body-bg)}'
+                .$on.'.App-content{padding-top:'.$phone.'px}}';
         }
     }
 

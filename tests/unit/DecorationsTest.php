@@ -55,6 +55,23 @@ class DecorationsTest extends TestCase
         $this->assertLessThan(1000, (int) $m[1]);
     }
 
+    public function test_on_phones_the_garland_never_lies_over_the_page(): void
+    {
+        // dutchbavarian, Discuss p271334: on a phone the garland hung from the
+        // fixed top bar across the first notifications. There the page starts
+        // below a band of the page's own background that holds the garland.
+        $config = new Config(new ArraySettings([]));
+        $css = Decorations::css($config->look('christmas'), $config->parts());
+        $phone = substr($css, (int) strpos($css, '@media (max-width:767.98px){html:not(.Festoon-off) .App-navigation::after{height:28px'));
+
+        $this->assertStringContainsString('.App-navigation::after{height:28px;background-size:611px 28px;background-color:var(--body-bg)}', $phone);
+        $this->assertStringContainsString('html:not(.Festoon-off) .App-content{padding-top:28px}}', $phone);
+        // The phone rule comes after the shorthand that would reset its size.
+        $this->assertGreaterThan(strpos($css, '.App-navigation::after{background:url('), strpos($css, 'background-size:611px 28px'));
+        // No garland, no band and no room made for one.
+        $this->assertStringNotContainsString('App-content', Decorations::css($config->look('spring'), $config->parts()));
+    }
+
     public function test_switched_off_parts_are_left_out(): void
     {
         $config = new Config(new ArraySettings([]));
