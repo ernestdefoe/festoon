@@ -5,6 +5,7 @@ namespace ErnestDefoe\Festoon\Content;
 use ErnestDefoe\Festoon\Config;
 use ErnestDefoe\Festoon\Look\Catalogue;
 use ErnestDefoe\Festoon\Look\Schedule;
+use ErnestDefoe\Festoon\Style\Decorations;
 use Flarum\Discussion\Discussion;
 use Flarum\Extension\ExtensionManager;
 use Flarum\Frontend\Document;
@@ -37,11 +38,35 @@ class AdminPayload
                 'effect' => Catalogue::EFFECTS,
                 'motion' => Catalogue::MOTIONS,
                 'speed' => Catalogue::SPEEDS,
+                'intensity' => Catalogue::INTENSITIES,
+                'strength' => Catalogue::STRENGTHS,
+                'area' => Catalogue::AREAS,
             ],
+            'falling' => Catalogue::FALLING,
+            // The animation presets, for the live preview: the forum's own table.
+            'motions' => $this->motions(),
+            'speeds' => Decorations::SPEEDS,
             'intl' => extension_loaded('intl'),
             'sticky' => $sticky = $this->extensions->isEnabled('flarum-sticky'),
             'pins' => $sticky ? $this->pinTitles() : [],
         ];
+    }
+
+    /** @return array<string, array<string, mixed>> each preset, its keyframes at every intensity */
+    protected function motions(): array
+    {
+        $table = [];
+
+        foreach (array_diff(Catalogue::MOTIONS, ['none']) as $motion) {
+            $preset = Decorations::motion($motion);
+            $preset['frames'] = [];
+            foreach (Catalogue::INTENSITIES as $intensity) {
+                $preset['frames'][$intensity] = Decorations::motion($motion, $intensity)['frames'] ?? '';
+            }
+            $table[$motion] = $preset;
+        }
+
+        return $table;
     }
 
     /** @return array<int, string> discussion id => title */

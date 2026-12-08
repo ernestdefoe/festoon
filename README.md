@@ -34,9 +34,10 @@ festival with its own dates, colors and decorations, including an emoji, a
 symbol or an SVG picture of your own beside the forum's name and as the
 ornament. An SVG is cleaned on the server and drawn as an image, so nothing in
 it can run, and any part drawn in `currentColor` takes the look's main color.
-Your emoji or SVG can also move: float up and down, sway, spin slowly, pulse or
-twinkle, at a slow, normal or fast speed. The logo and the forum's name never
-shift while it moves.
+Your emoji or SVG can also move: float up and down, a gentle rotation, sway
+side to side, spin slowly, pulse or twinkle, at a slow, normal or fast speed
+and a subtle, normal or strong intensity, with a live preview in the editor.
+The logo and the forum's name never shift while it moves.
 
 Hover over the picture beside the forum's name, or tap it on a phone, and it
 names the occasion.
@@ -122,7 +123,9 @@ see Christmas in July before you decide anything.
 ![The admin page](https://raw.githubusercontent.com/ernestdefoe/festoon/main/images/admin.png)
 
 Edit changes a look's dates, colors, garland, ornament, hat, trim and effect,
-and its priority. When two looks share a date the higher priority wins:
+and its priority. Falling snow, leaves and the rest can be made fainter (75%,
+50% or 25%) and kept to the sides of the page, outside the discussions, on
+screens wide enough to have sides. When two looks share a date the higher priority wins:
 holidays are 20, seasons 10 and your own 30. **Go back to the original** undoes
 your changes to a built-in look.
 

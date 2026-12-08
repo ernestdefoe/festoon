@@ -45,11 +45,17 @@ final class Look
             $d[$c] = self::color($changes[$c] ?? null) ?? $d[$c];
         }
 
-        $d += ['motion' => 'none', 'speed' => 'normal'];
-        $slots = ['garland' => Catalogue::GARLANDS, 'ornament' => Catalogue::ORNAMENTS, 'corner' => Catalogue::CORNERS, 'hat' => Catalogue::HATS, 'effect' => Catalogue::EFFECTS, 'motion' => Catalogue::MOTIONS, 'speed' => Catalogue::SPEEDS];
+        // A value off its list falls back to the first default here, or 'none'.
+        $fallback = ['speed' => 'normal', 'intensity' => 'normal', 'strength' => 's100', 'area' => 'page'];
+        $d += ['motion' => 'none'] + $fallback;
+        $slots = [
+            'garland' => Catalogue::GARLANDS, 'ornament' => Catalogue::ORNAMENTS, 'corner' => Catalogue::CORNERS, 'hat' => Catalogue::HATS,
+            'effect' => Catalogue::EFFECTS, 'motion' => Catalogue::MOTIONS, 'speed' => Catalogue::SPEEDS, 'intensity' => Catalogue::INTENSITIES,
+            'strength' => Catalogue::STRENGTHS, 'area' => Catalogue::AREAS,
+        ];
         foreach ($slots as $slot => $allowed) {
             $value = $changes[$slot] ?? $d[$slot];
-            $d[$slot] = in_array($value, $allowed, true) ? $value : ($slot === 'speed' ? 'normal' : 'none');
+            $d[$slot] = in_array($value, $allowed, true) ? $value : ($fallback[$slot] ?? 'none');
         }
 
         $d['trim'] = self::cleanTrim($changes['trim'] ?? $d['trim']);

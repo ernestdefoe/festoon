@@ -20,7 +20,10 @@ interface Data {
   today: string | null;
   timezone: string;
   timezones: string[];
-  options: Record<'garland' | 'ornament' | 'corner' | 'hat' | 'effect' | 'motion' | 'speed', string[]>;
+  options: Record<'garland' | 'ornament' | 'corner' | 'hat' | 'effect' | 'motion' | 'speed' | 'intensity' | 'strength' | 'area', string[]>;
+  falling: string[];
+  motions: Record<string, { seconds: number; timing: string; origin: string; frames: Record<string, string> }>;
+  speeds: Record<string, number>;
   intl: boolean;
   sticky: boolean;
   pins: Record<string, string>;
@@ -268,6 +271,19 @@ export default class FestoonPanel extends Component<Attrs> {
         )
       ),
       m('p.helpText', t('edit.slots_help')),
+      this.data.falling.includes(look.effect) && [
+        m('.Festoon-row', [
+          this.field(
+            t('edit.strength_label'),
+            this.select(look, 'strength', this.data.options.strength, (o) => t(`edit.strength_${o}`), 'Festoon-strength')
+          ),
+          this.field(
+            t('edit.area_label'),
+            this.select(look, 'area', this.data.options.area, (o) => t(`edit.area_${o}`), 'Festoon-area')
+          ),
+        ]),
+        m('p.helpText', t('edit.fall_help')),
+      ],
       this.ownPicture(look),
       this.data.sticky && this.pinSection(look),
       this.trimSection(look),
@@ -365,10 +381,57 @@ export default class FestoonPanel extends Component<Attrs> {
               t('edit.speed_label'),
               this.select(look, 'speed', this.data.options.speed, (o) => t(`edit.speed_${o}`), 'Festoon-speed')
             ),
+          !['none', 'spin'].includes(look.motion) &&
+            this.field(
+              t('edit.intensity_label'),
+              this.select(look, 'intensity', this.data.options.intensity, (o) => t(`edit.intensity_${o}`), 'Festoon-intensity')
+            ),
+          this.preview(look),
         ]),
         m('p.helpText', t('edit.motion_help')),
       ],
     ];
+  }
+
+  /**
+   * Your emoji or picture, moving as it will on the forum: the same keyframes,
+   * speed and intensity the stylesheet gets. Still for an administrator whose
+   * device asks for less motion, as it is for members.
+   */
+  preview(look: Look) {
+    const kind = ['emoji', 'svg'].includes(look.ornament) ? look.ornament : look.corner;
+    const preset = this.data.motions[look.motion];
+    let piece: any = null;
+
+    if (kind === 'emoji' && look.emoji) {
+      piece = m('span.Festoon-previewPiece', look.emoji);
+    } else if (kind === 'svg' && /<svg[\s>]/i.test(look.svg || '')) {
+      // An <img> runs no script and loads nothing, whatever the code says.
+      let svg = String(look.svg).replace(/currentColor/g, look.primary);
+      if (!/xmlns=/.test(svg)) svg = svg.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+      piece = m('img.Festoon-previewPiece', { src: 'data:image/svg+xml,' + encodeURIComponent(svg), alt: '' });
+    }
+
+    if (!piece) return null;
+
+    const name = `festoon-preview-${look.motion}-${look.intensity}`;
+    const seconds = preset ? preset.seconds * (this.data.speeds[look.speed] ?? 1) : 0;
+
+    return m('.Festoon-field.Festoon-previewField', [
+      m('label', t('edit.preview_label')),
+      m('.Festoon-preview', { title: t('edit.preview_label') }, [
+        preset && m('style', `@keyframes ${name}{${preset.frames[look.intensity] ?? preset.frames.normal}}`),
+        m(
+          '.Festoon-previewMover',
+          {
+            style: preset
+              ? { animation: `${name} ${Math.round(seconds * 100) / 100}s ${preset.timing}`, transformOrigin: preset.origin || undefined }
+              : undefined,
+          },
+          piece
+        ),
+      ]),
+    ]);
   }
 
   /** The discussion pinned while the look is up: search by title, pick one, or remove it. */
@@ -527,6 +590,9 @@ export default class FestoonPanel extends Component<Attrs> {
       size: 36,
       motion: 'none',
       speed: 'normal',
+      intensity: 'normal',
+      strength: 's100',
+      area: 'page',
       date: { type: 'range', from: '01-01', to: '01-01' },
     });
     this.open = 'custom-' + id;

@@ -72,6 +72,35 @@ class DecorationsTest extends TestCase
         $this->assertStringNotContainsString('App-content', Decorations::css($config->look('spring'), $config->parts()));
     }
 
+    public function test_falling_things_can_be_fainter_and_kept_to_the_sides(): void
+    {
+        // dutchbavarian, Discuss p271314: snow about half as strong, and only beside the discussions.
+        $css = fn (array $changes, string $id = 'christmas') => Decorations::css(
+            (new Config(new ArraySettings([Config::LOOKS => json_encode([$id => $changes])])))->look($id),
+            (new Config(new ArraySettings([])))->parts()
+        );
+
+        $plain = $css([]);
+        $this->assertStringNotContainsString('mask-image', $plain);
+        $this->assertDoesNotMatchRegularExpression('/\.Festoon-fall\{opacity:/', $plain);
+
+        $this->assertStringContainsString('html:not(.Festoon-off) .Festoon-fall{opacity:0.5}', $css(['strength' => 's50']));
+        $this->assertStringContainsString('html:not(.Festoon-off) .Festoon-fall{opacity:0.25}', $css(['strength' => 's25']));
+        $this->assertStringNotContainsString('.Festoon-fall{opacity', $css(['strength' => '0}body{x']));
+
+        $sides = $css(['area' => 'sides']);
+        $this->assertStringContainsString('.Festoon-fall{--festoon-column:100vw;-webkit-mask-image:linear-gradient(90deg,#000 calc(50% - var(--festoon-column)/2 - 24px),transparent calc(50% - var(--festoon-column)/2)', $sides);
+        $this->assertStringContainsString('@media (min-width:1100px){html:not(.Festoon-off) .Festoon-fall{--festoon-column:min(var(--container-hd,1200px),100vw)}}', $sides);
+        $this->assertStringContainsString('--container-xxl,1500px', $sides);
+
+        // Nothing falls on a fireworks day or with no effect, so no rules for it.
+        $this->assertStringNotContainsString('mask-image', $css(['area' => 'sides', 'strength' => 's50'], 'july4'));
+        $this->assertStringNotContainsString('mask-image', $css(['area' => 'sides', 'effect' => 'none']));
+        // Effects switched off: none of it.
+        $off = Decorations::css((new Config(new ArraySettings([Config::LOOKS => json_encode(['christmas' => ['area' => 'sides']])])))->look('christmas'), ['effects' => false] + (new Config(new ArraySettings([])))->parts());
+        $this->assertStringNotContainsString('Festoon-fall', $off);
+    }
+
     public function test_switched_off_parts_are_left_out(): void
     {
         $config = new Config(new ArraySettings([]));

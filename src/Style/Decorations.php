@@ -2,6 +2,7 @@
 
 namespace ErnestDefoe\Festoon\Style;
 
+use ErnestDefoe\Festoon\Look\Catalogue;
 use ErnestDefoe\Festoon\Look\Look;
 
 /**
@@ -255,8 +256,12 @@ final class Decorations
 
         $this->css .= self::fallingCss();
 
+        if (in_array($this->look->get('effect'), Catalogue::FALLING, true)) {
+            $this->css .= self::fallingLook($this->look->get('strength'), $this->look->get('area'));
+        }
+
         if ($this->own && $this->look->get('motion') !== 'none') {
-            $this->css .= self::motionCss($this->look->get('motion'), $this->look->get('speed'), $this->own);
+            $this->css .= self::motionCss($this->look->get('motion'), $this->look->get('speed'), $this->look->get('intensity'), $this->own);
             $this->still .= implode(',', $this->own).'{animation:none}';
         }
 
@@ -274,30 +279,99 @@ final class Decorations
         return $cps ? '"'.implode('', array_map(fn ($cp) => '\\'.dechex($cp).' ', $cps)).'"' : null;
     }
 
+    /** How much longer or shorter a speed makes each preset. */
+    public const SPEEDS = ['slow' => 1.75, 'normal' => 1.0, 'fast' => .6];
+
+    /** How far a preset moves at each intensity. */
+    public const INTENSITIES = ['subtle' => .5, 'normal' => 1.0, 'strong' => 1.75];
+
     /**
-     * The administrator's own emoji or picture, moving. Transform and opacity
-     * only, so nothing is laid out again: the piece beside the forum's name
-     * keeps its place in the row and never pushes the logo.
+     * One animation preset: seconds at normal speed, its keyframes at this
+     * intensity, its timing, and the point it turns or swings around.
+     * Transform and opacity only, so nothing is laid out again. The admin
+     * page's live preview is built from this same table.
+     *
+     * @return array{seconds: float, frames: string, timing: string, origin: string}|null
+     */
+    public static function motion(string $motion, string $intensity = 'normal'): ?array
+    {
+        $k = self::INTENSITIES[$intensity] ?? 1.0;
+        $n = fn (float $x) => self::num($x);
+        $alternate = 'ease-in-out infinite alternate';
+
+        $preset = match ($motion) {
+            'float' => [3.0, 'from{transform:translateY('.$n(4 * $k).'%)}to{transform:translateY('.$n(-8 * $k).'%)}', $alternate, ''],
+            // A gentle rotation, swinging from the bottom like a hung ornament.
+            'sway' => [2.4, 'from{transform:rotate('.$n(-8 * $k).'deg)}to{transform:rotate('.$n(8 * $k).'deg)}', $alternate, '50% 100%'],
+            // Side to side, upright.
+            'drift' => [2.8, 'from{transform:translateX('.$n(-10 * $k).'%)}to{transform:translateX('.$n(10 * $k).'%)}', $alternate, ''],
+            // A full turn moves as far as it moves; intensity has nothing to change.
+            'spin' => [10.0, 'to{transform:rotate(360deg)}', 'linear infinite', ''],
+            'pulse' => [1.6, 'to{transform:scale('.$n(1 + .12 * $k).')}', $alternate, ''],
+            'twinkle' => [1.8, 'to{opacity:'.$n(max(.1, 1 - .65 * $k)).';transform:scale('.$n(1 - .08 * $k).')}', $alternate, ''],
+            default => null,
+        };
+
+        return $preset ? array_combine(['seconds', 'frames', 'timing', 'origin'], $preset) : null;
+    }
+
+    /** A number for CSS: at most two decimals, no trailing zeros. */
+    private static function num(float $x): string
+    {
+        $s = rtrim(rtrim(number_format($x, 2, '.', ''), '0'), '.');
+
+        return $s === '-0' ? '0' : $s;
+    }
+
+    /**
+     * The administrator's own emoji or picture, moving. The piece beside the
+     * forum's name keeps its place in the row and never pushes the logo.
      *
      * @param list<string> $selectors
      */
-    private static function motionCss(string $motion, string $speed, array $selectors): string
+    private static function motionCss(string $motion, string $speed, string $intensity, array $selectors): string
     {
-        // [seconds at normal speed, keyframes, timing]
-        [$seconds, $frames, $timing] = match ($motion) {
-            'float' => [3.0, 'from{transform:translateY(4%)}to{transform:translateY(-8%)}', 'ease-in-out infinite alternate'],
-            'sway' => [2.4, 'from{transform:rotate(-8deg)}to{transform:rotate(8deg)}', 'ease-in-out infinite alternate'],
-            'spin' => [10.0, 'to{transform:rotate(360deg)}', 'linear infinite'],
-            'pulse' => [1.6, 'to{transform:scale(1.12)}', 'ease-in-out infinite alternate'],
-            default => [1.8, 'to{opacity:.35;transform:scale(.92)}', 'ease-in-out infinite alternate'],
-        };
-        $seconds *= ['slow' => 1.75, 'fast' => .6][$speed] ?? 1;
-        $s = fn (float $x) => rtrim(rtrim(number_format($x, 2, '.', ''), '0'), '.').'s';
+        $preset = self::motion($motion, $intensity);
 
-        return "@keyframes festoon-$motion{{$frames}}"
-            .implode(',', $selectors)."{animation:festoon-$motion ".$s($seconds)." $timing".($motion === 'sway' ? ';transform-origin:50% 100%' : '').'}'
+        if (! $preset) {
+            return '';
+        }
+
+        $seconds = $preset['seconds'] * (self::SPEEDS[$speed] ?? 1.0);
+        $s = fn (float $x) => self::num($x).'s';
+
+        return "@keyframes festoon-$motion{{$preset['frames']}}"
+            .implode(',', $selectors)."{animation:festoon-$motion ".$s($seconds)." {$preset['timing']}".($preset['origin'] ? ";transform-origin:{$preset['origin']}" : '').'}'
             // The banner's two corners out of step, so they don't move as one.
             .(in_array(self::ON.'.WelcomeHero::after', $selectors, true) ? self::ON.'.WelcomeHero::after{animation-delay:-'.$s($seconds / 2).'}' : '');
+    }
+
+    /**
+     * How strongly falling things show, and where. "Sides" keeps them out of
+     * the content column: a mask over the falling layer leaves only the space
+     * either side of core's .container, whose width follows the same bands
+     * and custom properties core uses (so a theme that widens it is followed).
+     * Below 1200px the column fills the screen and nothing falls.
+     */
+    private static function fallingLook(string $strength, string $area): string
+    {
+        $css = '';
+        $share = (int) substr($strength, 1);
+
+        if ($share > 0 && $share < 100) {
+            $css .= self::ON.'.Festoon-fall{opacity:'.self::num($share / 100).'}';
+        }
+
+        if ($area === 'sides') {
+            $half = 'var(--festoon-column)/2';
+            $mask = "linear-gradient(90deg,#000 calc(50% - $half - 24px),transparent calc(50% - $half),transparent calc(50% + $half),#000 calc(50% + $half + 24px))";
+            $css .= self::ON.".Festoon-fall{--festoon-column:100vw;-webkit-mask-image:$mask;mask-image:$mask}"
+                .'@media (min-width:1100px){'.self::ON.'.Festoon-fall{--festoon-column:min(var(--container-hd,1200px),100vw)}}'
+                .'@media (min-width:1600px){'.self::ON.'.Festoon-fall{--festoon-column:min(var(--container-xl,1300px),100vw)}}'
+                .'@media (min-width:2000px){'.self::ON.'.Festoon-fall{--festoon-column:min(var(--container-xxl,1500px),100vw)}}';
+        }
+
+        return $css;
     }
 
     /**

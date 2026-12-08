@@ -204,9 +204,21 @@ final class Catalogue
     public const CORNERS = ['none', 'holly', 'web', 'stars', 'sparkles', 'hearts', 'leaves', 'flake', 'lantern', 'diya', 'dreidel', 'crescent', 'shamrock', 'egg', 'sun', 'blossom', 'hyacinth', ...self::DAY_ICONS, 'emoji', 'svg'];
     public const HATS = ['none', 'santa', 'witch', 'tophat', 'party', 'beanie', 'leprechaun', 'bunny'];
     /** How the administrator's own emoji or picture moves; CSS presets, transform and opacity only. */
-    public const MOTIONS = ['none', 'float', 'sway', 'spin', 'pulse', 'twinkle'];
+    public const MOTIONS = ['none', 'float', 'sway', 'drift', 'spin', 'pulse', 'twinkle'];
 
     public const SPEEDS = ['slow', 'normal', 'fast'];
+
+    /** How far your emoji or picture moves. */
+    public const INTENSITIES = ['subtle', 'normal', 'strong'];
+
+    /** How strongly falling things show, as a share of full: words, so no JS object re-sorts them. */
+    public const STRENGTHS = ['s100', 's75', 's50', 's25'];
+
+    /** Where falling things fall: the whole page, or only beside the content column. */
+    public const AREAS = ['page', 'sides'];
+
+    /** The effects that fall down the page (fireworks play on the welcome banner instead). */
+    public const FALLING = ['snow', 'leaves', 'petals', 'hearts', 'embers', 'confetti'];
 
     public const EFFECTS = ['none', 'snow', 'leaves', 'petals', 'hearts', 'embers', 'confetti', 'fireworks'];
 }

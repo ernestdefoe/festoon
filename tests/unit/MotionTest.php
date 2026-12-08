@@ -22,7 +22,7 @@ class MotionTest extends TestCase
 
     public function test_your_own_picture_moves_by_transform_and_opacity_only(): void
     {
-        foreach (['float', 'sway', 'spin', 'pulse', 'twinkle'] as $motion) {
+        foreach (['float', 'sway', 'drift', 'spin', 'pulse', 'twinkle'] as $motion) {
             $css = $this->css(['ornament' => 'svg', 'corner' => 'emoji', 'motion' => $motion]);
 
             $this->assertMatchesRegularExpression("/@keyframes festoon-$motion\\{([^{}]*\\{[^{}]*\\})+\\}/", $css, $motion);
@@ -42,6 +42,22 @@ class MotionTest extends TestCase
         $this->assertStringContainsString('animation:festoon-sway 4.2s ', $this->css(['ornament' => 'svg', 'motion' => 'sway', 'speed' => 'slow']));
         $this->assertStringContainsString('animation:festoon-sway 2.4s ', $this->css(['ornament' => 'svg', 'motion' => 'sway']));
         $this->assertStringContainsString('animation:festoon-sway 1.44s ', $this->css(['ornament' => 'svg', 'motion' => 'sway', 'speed' => 'fast']));
+    }
+
+    public function test_intensity_changes_how_far_it_moves(): void
+    {
+        // mabioca, Discuss p269571: presets with speed and intensity.
+        $this->assertStringContainsString('@keyframes festoon-float{from{transform:translateY(2%)}to{transform:translateY(-4%)}}', $this->css(['ornament' => 'svg', 'motion' => 'float', 'intensity' => 'subtle']));
+        $this->assertStringContainsString('@keyframes festoon-float{from{transform:translateY(4%)}to{transform:translateY(-8%)}}', $this->css(['ornament' => 'svg', 'motion' => 'float']));
+        $this->assertStringContainsString('@keyframes festoon-sway{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}', $this->css(['ornament' => 'svg', 'motion' => 'sway', 'intensity' => 'strong']));
+        $this->assertStringContainsString('@keyframes festoon-drift{from{transform:translateX(-10%)}to{transform:translateX(10%)}}', $this->css(['ornament' => 'svg', 'motion' => 'drift']));
+        $this->assertStringContainsString('@keyframes festoon-pulse{to{transform:scale(1.06)}}', $this->css(['ornament' => 'svg', 'motion' => 'pulse', 'intensity' => 'subtle']));
+        // Strong twinkling never fades out of sight.
+        $this->assertStringContainsString('@keyframes festoon-twinkle{to{opacity:0.1;transform:scale(0.86)}}', $this->css(['ornament' => 'svg', 'motion' => 'twinkle', 'intensity' => 'strong']));
+        // A full turn is a full turn.
+        $this->assertStringContainsString('@keyframes festoon-spin{to{transform:rotate(360deg)}}', $this->css(['ornament' => 'svg', 'motion' => 'spin', 'intensity' => 'strong']));
+        // Off the list: normal.
+        $this->assertStringContainsString('translateY(-8%)', $this->css(['ornament' => 'svg', 'motion' => 'float', 'intensity' => '}x']));
     }
 
     public function test_nothing_moves_unless_asked_for_on_your_own_picture(): void

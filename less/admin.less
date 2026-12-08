@@ -19,12 +19,18 @@
   &-monthDay { display: flex; gap: 6px; .Select:first-child { flex: 1; min-width: 0; } .Select:last-child { width: 72px; flex: none; } }
   &-editor .helpText { margin: 4px 0 16px; }
   // On a phone the trim's long choice gets its own line above the colors.
-  @media (max-width: 767.98px) { &-trim > .Festoon-field:first-child { flex-basis: 100%; } }
+  @media (max-width: 767.98px) { &-trim > .Festoon-field:first-child, &-field:has(.Festoon-motion) { flex-basis: 100%; } }
   &-field:has(.Festoon-monthDay) { flex: 2; min-width: 220px; }
   &-actions { margin-top: 8px; }
   &-emoji { max-width: 160px; font-size: 20px; }
   &-svg { font-family: var(--font-family-monospace, monospace); font-size: 12px; }
   &-size { max-width: 100px; }
+  // The live animation preview: a still square the piece moves inside.
+  &-previewField { flex: none; min-width: 0; }
+  &-preview { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: var(--border-radius); background: var(--body-bg); color: var(--text-color); overflow: hidden; }
+  &-previewMover { display: flex; }
+  &-previewPiece { display: block; width: 36px; height: 36px; font-size: 26px; line-height: 36px; text-align: center; object-fit: contain; }
+  @media (prefers-reduced-motion: reduce) { &-previewMover { animation: none !important; } }
   &-pinned { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text-color); .fa-thumbtack { color: var(--muted-color); } }
   &-pinnedTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
   &-pinResults { list-style: none; margin: 4px 0 0; padding: 4px 0; border-radius: var(--border-radius); background: var(--body-bg); box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
