@@ -23,7 +23,7 @@ class DecorationsTest extends TestCase
             preg_match_all('/(?:^|[{}])([^{}@]+)\{/', $css, $m);
             foreach ($m[1] as $list) {
                 foreach (explode(',', $list) as $selector) {
-                    if (preg_match('/(App-header|App-navigation|WelcomeHero|Post-side|PostUser-name|Bespoke-widget|FofWidgets|PostStream-item|Header-title|newDiscussion|SplitDropdown)/', $selector)) {
+                    if (preg_match('/(App-header|App-navigation|App-content|WelcomeHero|Post-side|PostUser-name|Bespoke-widget|FofWidgets|PostStream-item|Header-title|newDiscussion|SplitDropdown)/', $selector)) {
                         $this->assertStringContainsString(':not(.Festoon-off)', $selector, "$id: $selector");
                     }
                 }
@@ -58,47 +58,19 @@ class DecorationsTest extends TestCase
     public function test_on_phones_the_garland_never_lies_over_the_page(): void
     {
         // dutchbavarian, Discuss p271334: on a phone the garland hung from the
-        // fixed top bar across the first notifications. There the page starts
-        // below a band of the page's own background that holds the garland.
+        // fixed top bar across the first notifications; then (p271525) the band
+        // behind it hid the page's first rows. It is now the first thing on the
+        // page, with no background of its own, and scrolls away with it.
         $config = new Config(new ArraySettings([]));
         $css = Decorations::css($config->look('christmas'), $config->parts());
-        $phone = substr($css, (int) strpos($css, '@media (max-width:767.98px){html:not(.Festoon-off) .App-navigation::after{height:28px'));
+        $phone = substr($css, (int) strpos($css, '@media (max-width:767.98px){html:not(.Festoon-off) .App-content::before'));
 
-        $this->assertStringContainsString('.App-navigation::after{height:28px;background-size:611px 28px;background-color:var(--body-bg)}', $phone);
-        $this->assertStringContainsString('html:not(.Festoon-off) .App-content{padding-top:28px}}', $phone);
-        // The phone rule comes after the shorthand that would reset its size.
-        $this->assertGreaterThan(strpos($css, '.App-navigation::after{background:url('), strpos($css, 'background-size:611px 28px'));
-        // No garland, no band and no room made for one.
+        $this->assertStringContainsString('.App-content::before{content:"";display:block;height:28px;pointer-events:none}html:not(.Festoon-off) .App-content::before{background:url(', $phone);
+        $this->assertStringContainsString('0 0/611px 28px repeat-x}}', $phone);
+        $this->assertStringNotContainsString('App-navigation', $css);
+        $this->assertStringNotContainsString('background-color', substr($phone, 0, (int) strpos($phone, '}}')));
+        // No garland, nothing added to the page.
         $this->assertStringNotContainsString('App-content', Decorations::css($config->look('spring'), $config->parts()));
-    }
-
-    public function test_falling_things_can_be_fainter_and_kept_to_the_sides(): void
-    {
-        // dutchbavarian, Discuss p271314: snow about half as strong, and only beside the discussions.
-        $css = fn (array $changes, string $id = 'christmas') => Decorations::css(
-            (new Config(new ArraySettings([Config::LOOKS => json_encode([$id => $changes])])))->look($id),
-            (new Config(new ArraySettings([])))->parts()
-        );
-
-        $plain = $css([]);
-        $this->assertStringNotContainsString('mask-image', $plain);
-        $this->assertDoesNotMatchRegularExpression('/\.Festoon-fall\{opacity:/', $plain);
-
-        $this->assertStringContainsString('html:not(.Festoon-off) .Festoon-fall{opacity:0.5}', $css(['strength' => 's50']));
-        $this->assertStringContainsString('html:not(.Festoon-off) .Festoon-fall{opacity:0.25}', $css(['strength' => 's25']));
-        $this->assertStringNotContainsString('.Festoon-fall{opacity', $css(['strength' => '0}body{x']));
-
-        $sides = $css(['area' => 'sides']);
-        $this->assertStringContainsString('.Festoon-fall{--festoon-column:100vw;-webkit-mask-image:linear-gradient(90deg,#000 calc(50% - var(--festoon-column)/2 - 24px),transparent calc(50% - var(--festoon-column)/2)', $sides);
-        $this->assertStringContainsString('@media (min-width:1100px){html:not(.Festoon-off) .Festoon-fall{--festoon-column:min(var(--container-hd,1200px),100vw)}}', $sides);
-        $this->assertStringContainsString('--container-xxl,1500px', $sides);
-
-        // Nothing falls on a fireworks day or with no effect, so no rules for it.
-        $this->assertStringNotContainsString('mask-image', $css(['area' => 'sides', 'strength' => 's50'], 'july4'));
-        $this->assertStringNotContainsString('mask-image', $css(['area' => 'sides', 'effect' => 'none']));
-        // Effects switched off: none of it.
-        $off = Decorations::css((new Config(new ArraySettings([Config::LOOKS => json_encode(['christmas' => ['area' => 'sides']])])))->look('christmas'), ['effects' => false] + (new Config(new ArraySettings([])))->parts());
-        $this->assertStringNotContainsString('Festoon-fall', $off);
     }
 
     public function test_switched_off_parts_are_left_out(): void

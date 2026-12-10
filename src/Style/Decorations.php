@@ -82,24 +82,22 @@ final class Decorations
         $on = self::ON;
 
         if ($garland = Art::garland($this->look->get('garland'))) {
-            // Desktop: hung from the header's bottom edge. On phones the
-            // header is the slide-out drawer, so it hangs from the top bar.
-            $this->css .= $on.'.App-header::after,'.$on.'.App-navigation::after{content:"";position:absolute;left:0;right:0;top:100%;height:'.Art::GARLAND_HEIGHT.'px;pointer-events:none;z-index:2}'
+            // Desktop: hung from the header's bottom edge.
+            $this->css .= $on.'.App-header::after{content:"";position:absolute;left:0;right:0;top:100%;height:'.Art::GARLAND_HEIGHT.'px;pointer-events:none;z-index:2}'
                 .'@media (max-width:767.98px){'.$on.'.App-header::after{display:none}}'
-                .'@media (min-width:768px){'.$on.'.App-navigation::after{display:none}}'
-                // ESPN CFB Ticker sits 36px tall right under the top bar;
+                // ESPN CFB Ticker sits 36px tall right under the header;
                 // hang the garland below it rather than across the scores.
-                .$on.'.has-cfb-ticker-top .App-header::after,'.$on.'.has-cfb-ticker-top .App-navigation::after{top:calc(100% + 36px)}';
-            $this->bg($on.'.App-header::after,'.$on.'.App-navigation::after', $garland, 960, Art::GARLAND_HEIGHT, '0 0/960px '.Art::GARLAND_HEIGHT.'px repeat-x');
+                .$on.'.has-cfb-ticker-top .App-header::after{top:calc(100% + 36px)}';
+            $this->bg($on.'.App-header::after', $garland, 960, Art::GARLAND_HEIGHT, '0 0/960px '.Art::GARLAND_HEIGHT.'px repeat-x');
 
-            // Phones: the top bar is fixed and a page like Notifications
-            // starts right under it, so a hanging garland would lie across
-            // its first rows. There it is a smaller band on the page's own
-            // background, and the page starts below it: nothing is ever under it.
+            // Phones: the top bar is fixed once the page scrolls, so a garland
+            // hung from it lay across the page (1.5.1), and a band behind it
+            // hid the page's first rows (1.5.2). Here it is the first thing on
+            // the page, with nothing behind it, and it scrolls away with it.
             $phone = Art::GARLAND_PHONE_HEIGHT;
-            $this->css .= '@media (max-width:767.98px){'
-                .$on.'.App-navigation::after{height:'.$phone.'px;background-size:'.round(960 * $phone / Art::GARLAND_HEIGHT).'px '.$phone.'px;background-color:var(--body-bg)}'
-                .$on.'.App-content{padding-top:'.$phone.'px}}';
+            $this->css .= '@media (max-width:767.98px){'.$on.'.App-content::before{content:"";display:block;height:'.$phone.'px;pointer-events:none}';
+            $this->bg($on.'.App-content::before', $garland, 960, Art::GARLAND_HEIGHT, '0 0/'.round(960 * $phone / Art::GARLAND_HEIGHT).'px '.$phone.'px repeat-x');
+            $this->css .= '}';
         }
     }
 
