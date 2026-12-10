@@ -67,6 +67,28 @@ app.initializers.add('ernestdefoe-festoon', () => {
     title.appendChild(tip);
   }
 
+  // Phone garland: some forums' own CSS takes away core's top padding, so
+  // the page starts under the fixed top bar and the lights would hang hidden
+  // behind it. Measure how far the bar overlaps the page and let the CSS
+  // drop them below it (--festoon-under-bar).
+  const content = document.querySelector('.App-content');
+  const nav = document.querySelector('.App-navigation');
+  if (content && nav) {
+    const phone = window.matchMedia('(max-width: 767.98px)');
+    const place = () => {
+      let under = 0;
+      if (phone.matches && getComputedStyle(content, '::before').content !== 'none') {
+        const bar = nav.getBoundingClientRect();
+        const barBottom = bar.bottom + (getComputedStyle(nav).position === 'fixed' ? 0 : window.scrollY);
+        under = Math.max(0, Math.round(barBottom - (content.getBoundingClientRect().top + window.scrollY)));
+      }
+      if (under) root.style.setProperty('--festoon-under-bar', under + 'px');
+      else root.style.removeProperty('--festoon-under-bar');
+    };
+    setTimeout(place);
+    phone.addEventListener('change', place);
+  }
+
   // Fireworks: the server adds their script only on a day that has them, so
   // this bundle carries none of it. The script may arrive after the welcome
   // banner is drawn; whichever comes second starts the show.

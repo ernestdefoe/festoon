@@ -65,7 +65,7 @@ class DecorationsTest extends TestCase
         $css = Decorations::css($config->look('christmas'), $config->parts());
         $phone = substr($css, (int) strpos($css, '@media (max-width:767.98px){html:not(.Festoon-off) .App-content::before'));
 
-        $this->assertStringContainsString('.App-content::before{content:"";display:block;height:28px;pointer-events:none}html:not(.Festoon-off) .App-content::before{background:url(', $phone);
+        $this->assertStringContainsString('.App-content::before{content:"";display:block;height:28px;margin-top:var(--festoon-under-bar,0px);pointer-events:none}html:not(.Festoon-off) .App-content::before{background:url(', $phone);
         $this->assertStringContainsString('0 0/611px 28px repeat-x}}', $phone);
         $this->assertStringNotContainsString('App-navigation', $css);
         $this->assertStringNotContainsString('background-color', substr($phone, 0, (int) strpos($phone, '}}')));

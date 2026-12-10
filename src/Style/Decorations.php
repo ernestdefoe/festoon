@@ -95,7 +95,10 @@ final class Decorations
             // hid the page's first rows (1.5.2). Here it is the first thing on
             // the page, with nothing behind it, and it scrolls away with it.
             $phone = Art::GARLAND_PHONE_HEIGHT;
-            $this->css .= '@media (max-width:767.98px){'.$on.'.App-content::before{content:"";display:block;height:'.$phone.'px;pointer-events:none}';
+            // A forum whose own CSS starts the page under the top bar would hide
+            // them under it: the forum script measures that overlap into
+            // --festoon-under-bar and they drop below the bar.
+            $this->css .= '@media (max-width:767.98px){'.$on.'.App-content::before{content:"";display:block;height:'.$phone.'px;margin-top:var(--festoon-under-bar,0px);pointer-events:none}';
             $this->bg($on.'.App-content::before', $garland, 960, Art::GARLAND_HEIGHT, '0 0/'.round(960 * $phone / Art::GARLAND_HEIGHT).'px '.$phone.'px repeat-x');
             $this->css .= '}';
         }
