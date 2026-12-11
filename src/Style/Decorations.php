@@ -99,6 +99,10 @@ final class Decorations
             // them under it: the forum script measures that overlap into
             // --festoon-under-bar and they drop below the bar.
             $this->css .= '@media (max-width:767.98px){'.$on.'.App-content::before{content:"";display:block;height:'.$phone.'px;margin-top:var(--festoon-under-bar,0px);pointer-events:none}';
+            // A page that opens with a hero (welcome banner, discussion, user
+            // card) gets the lights laid over the top of it instead: nothing is
+            // pushed down, and the hero shows through around the bulbs.
+            $this->css .= $on.'.App-content:has(.Hero:not([style*="display: none"]))::before{position:relative;z-index:3;margin-bottom:calc(-'.$phone.'px - var(--festoon-under-bar,0px))}';
             $this->bg($on.'.App-content::before', $garland, 960, Art::GARLAND_HEIGHT, '0 0/'.round(960 * $phone / Art::GARLAND_HEIGHT).'px '.$phone.'px repeat-x');
             $this->css .= '}';
         }

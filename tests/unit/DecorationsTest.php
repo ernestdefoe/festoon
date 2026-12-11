@@ -65,7 +65,10 @@ class DecorationsTest extends TestCase
         $css = Decorations::css($config->look('christmas'), $config->parts());
         $phone = substr($css, (int) strpos($css, '@media (max-width:767.98px){html:not(.Festoon-off) .App-content::before'));
 
-        $this->assertStringContainsString('.App-content::before{content:"";display:block;height:28px;margin-top:var(--festoon-under-bar,0px);pointer-events:none}html:not(.Festoon-off) .App-content::before{background:url(', $phone);
+        $this->assertStringContainsString('.App-content::before{content:"";display:block;height:28px;margin-top:var(--festoon-under-bar,0px);pointer-events:none}', $phone);
+        // dutchbavarian, Discuss #36: on a page that opens with a hero the lights
+        // lie over it, so the page is not pushed down by them.
+        $this->assertStringContainsString('html:not(.Festoon-off) .App-content:has(.Hero:not([style*="display: none"]))::before{position:relative;z-index:3;margin-bottom:calc(-28px - var(--festoon-under-bar,0px))}html:not(.Festoon-off) .App-content::before{background:url(', $phone);
         $this->assertStringContainsString('0 0/611px 28px repeat-x}}', $phone);
         $this->assertStringNotContainsString('App-navigation', $css);
         $this->assertStringNotContainsString('background-color', substr($phone, 0, (int) strpos($phone, '}}')));
