@@ -17,8 +17,6 @@ use ErnestDefoe\Festoon\Provider;
 use ErnestDefoe\Festoon\PublishOnEnable;
 use ErnestDefoe\Festoon\Style\Publisher;
 use Flarum\Extend;
-use Flarum\Sticky\Event\DiscussionWasStickied;
-use Flarum\Sticky\Event\DiscussionWasUnstickied;
 use Illuminate\Console\Scheduling\Event;
 
 return [
@@ -61,7 +59,7 @@ return [
                     $event->everyFiveMinutes()->withoutOverlapping();
                 }),
             (new Extend\Event())
-                ->listen(DiscussionWasStickied::class, Pin\ReleaseOnModeratorChange::class)
-                ->listen(DiscussionWasUnstickied::class, Pin\ReleaseOnModeratorChange::class),
+                ->listen(\Flarum\Sticky\Event\DiscussionWasStickied::class, Pin\ReleaseOnModeratorChange::class)
+                ->listen(\Flarum\Sticky\Event\DiscussionWasUnstickied::class, Pin\ReleaseOnModeratorChange::class),
         ]),
 ];

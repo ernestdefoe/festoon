@@ -49,8 +49,9 @@ class Config
 
     /**
      * The forum's timezone for deciding what day it is. Falls back to Logo
-     * Manager's seasonal timezone when that is set, so the two change over at
-     * the same midnight, and then to the server's.
+     * Manager's seasonal timezone when that is set (ernestdefoe/logo-manager,
+     * an optional dependency read only through its setting), so the two change
+     * over at the same midnight, and then to the server's.
      */
     public function timezone(): string
     {
