@@ -232,12 +232,18 @@ final class Decorations
         $on = self::ON;
 
         if ($hat = Art::hat($this->look->get('hat'))) {
-            // On the big avatar beside each post (desktop; .Post-side holds it at
-            // its top left) and on the small one in the post header (phones).
+            // On the big avatar beside each post (desktop) and on the small one
+            // in the post header (phones). Core keeps the big one at the top
+            // left of .Post-side, but extensions and themes move it (Nameplate
+            // centres it in a wider panel), so the hat is anchored to the
+            // avatar itself; the fixed offsets are for browsers without anchor
+            // positioning. An anchor is only found inside its own .Post-side
+            // (the hat's containing block), so each post finds its own avatar.
             $sel = $on.'.CommentPost .Post-side::before,'.$on.'.CommentPost .Post-header .PostUser-name a::before';
             $this->css .= $on.'.CommentPost .Post-side,'.$on.'.CommentPost .Post-header .PostUser-name a{position:relative}'
                 .$sel.'{content:"";position:absolute;pointer-events:none;z-index:1}'
-                .$on.'.CommentPost .Post-side::before{left:2px;top:-21px;width:60px;height:36px}'
+                .$on.'.CommentPost .Post-side .Post-avatar{anchor-name:--festoon-hat}'
+                .$on.'.CommentPost .Post-side::before{left:2px;top:-21px;width:60px;height:36px;position-anchor:--festoon-hat;left:calc(anchor(left,0px) + 2px);top:calc(anchor(top,0px) - 21px)}'
                 .$on.'.CommentPost .Post-header .PostUser-name a::before{left:1px;top:-17px;width:30px;height:18px}'
                 .'@media (max-width:767.98px){'.$on.'.CommentPost .Post-side::before{display:none}}'
                 .'@media (min-width:768px){'.$on.'.CommentPost .Post-header .PostUser-name a::before{display:none}}';

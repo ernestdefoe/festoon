@@ -76,6 +76,19 @@ class DecorationsTest extends TestCase
         $this->assertStringNotContainsString('App-content', Decorations::css($config->look('spring'), $config->parts()));
     }
 
+    public function test_the_post_hat_follows_the_avatar_wherever_it_sits(): void
+    {
+        // MissGamerz, edonline d/339: Nameplate centres the avatar in a wider
+        // side panel, and the hat stayed at the panel's top left. It is
+        // anchored to the avatar now; the fixed offsets come first, for a
+        // browser that drops the anchor() declarations.
+        $config = new Config(new ArraySettings([]));
+        $css = Decorations::css($config->look('christmas'), $config->parts());
+
+        $this->assertStringContainsString('html:not(.Festoon-off) .CommentPost .Post-side .Post-avatar{anchor-name:--festoon-hat}', $css);
+        $this->assertStringContainsString('html:not(.Festoon-off) .CommentPost .Post-side::before{left:2px;top:-21px;width:60px;height:36px;position-anchor:--festoon-hat;left:calc(anchor(left,0px) + 2px);top:calc(anchor(top,0px) - 21px)}', $css);
+    }
+
     public function test_switched_off_parts_are_left_out(): void
     {
         $config = new Config(new ArraySettings([]));
