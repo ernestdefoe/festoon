@@ -234,19 +234,27 @@ final class Decorations
         if ($hat = Art::hat($this->look->get('hat'))) {
             // On the big avatar beside each post (desktop) and on the small one
             // in the post header (phones). Core keeps the big one at the top
-            // left of .Post-side, but extensions and themes move it (Nameplate
-            // centres it in a wider panel), so the hat is anchored to the
-            // avatar itself; the fixed offsets are for browsers without anchor
-            // positioning. An anchor is only found inside its own .Post-side
-            // (the hat's containing block), so each post finds its own avatar.
-            $sel = $on.'.CommentPost .Post-side::before,'.$on.'.CommentPost .Post-header .PostUser-name a::before';
-            $this->css .= $on.'.CommentPost .Post-side,'.$on.'.CommentPost .Post-header .PostUser-name a{position:relative}'
-                .$sel.'{content:"";position:absolute;pointer-events:none;z-index:1}'
-                .$on.'.CommentPost .Post-side .Post-avatar{anchor-name:--festoon-hat}'
-                .$on.'.CommentPost .Post-side::before{left:2px;top:-21px;width:60px;height:36px;position-anchor:--festoon-hat;left:calc(anchor(left,0px) + 2px);top:calc(anchor(top,0px) - 21px)}'
-                .$on.'.CommentPost .Post-header .PostUser-name a::before{left:1px;top:-17px;width:30px;height:18px}'
-                .'@media (max-width:767.98px){'.$on.'.CommentPost .Post-side::before{display:none}}'
-                .'@media (min-width:768px){'.$on.'.CommentPost .Post-header .PostUser-name a::before{display:none}}';
+            // start of .Post-side, but extensions and themes move it (Nameplate
+            // centres it in a wider panel), so each hat is anchored to its
+            // avatar; the fixed offsets are for browsers without anchor
+            // positioning. An anchor is only found inside the hat's own
+            // containing block (.Post-side, .Post-header), so each post finds
+            // its own avatar. The phone hat hangs off the header, a block: every
+            // box between it and the avatar is inline, and Firefox resolves an
+            // anchor against an inline containing block wrongly in right to left.
+            // Insets are logical and right-to-left pages get the drawing
+            // mirrored, as the avatar then sits at the right.
+            $side = $on.'.CommentPost .Post-side';
+            $head = $on.'.CommentPost .Post-header';
+            $sel = "$side::before,$head::before";
+            $this->css .= "$side,$head{position:relative}"
+                .$sel.'{content:"";position:absolute;pointer-events:none;z-index:1;position-anchor:--festoon-hat}'
+                ."$side .Post-avatar,$head .Post-avatar{anchor-name:--festoon-hat}"
+                ."$side::before{inset-inline-start:2px;top:-21px;width:60px;height:36px;inset-inline-start:calc(anchor(start,0px) + 2px);top:calc(anchor(top,0px) - 21px)}"
+                ."$head::before{inset-inline-start:1px;top:-12px;width:30px;height:18px;inset-inline-start:calc(anchor(start,0px) + 1px);top:calc(anchor(top,0px) - 11px)}"
+                ."$side:dir(rtl)::before,$head:dir(rtl)::before{transform:scaleX(-1)}"
+                .'@media (max-width:767.98px){'.$side.'::before,'.$on.'.CommentPost.editing .Post-header::before{display:none}}'
+                .'@media (min-width:768px){'.$head.'::before{display:none}}';
             $this->bg($sel, $hat, 60, 36, 'center/contain no-repeat');
         }
     }

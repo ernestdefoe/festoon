@@ -23,7 +23,7 @@ class DecorationsTest extends TestCase
             preg_match_all('/(?:^|[{}])([^{}@]+)\{/', $css, $m);
             foreach ($m[1] as $list) {
                 foreach (explode(',', $list) as $selector) {
-                    if (preg_match('/(App-header|App-navigation|App-content|WelcomeHero|Post-side|PostUser-name|Bespoke-widget|FofWidgets|PostStream-item|Header-title|newDiscussion|SplitDropdown)/', $selector)) {
+                    if (preg_match('/(App-header|App-navigation|App-content|WelcomeHero|Post-side|PostUser-name|Post-header|Bespoke-widget|FofWidgets|PostStream-item|Header-title|newDiscussion|SplitDropdown)/', $selector)) {
                         $this->assertStringContainsString(':not(.Festoon-off)', $selector, "$id: $selector");
                     }
                 }
@@ -81,12 +81,20 @@ class DecorationsTest extends TestCase
         // MissGamerz, edonline d/339: Nameplate centres the avatar in a wider
         // side panel, and the hat stayed at the panel's top left. It is
         // anchored to the avatar now; the fixed offsets come first, for a
-        // browser that drops the anchor() declarations.
+        // browser that drops the anchor() declarations, and are logical so a
+        // right-to-left page puts them on the avatar's side.
         $config = new Config(new ArraySettings([]));
         $css = Decorations::css($config->look('christmas'), $config->parts());
 
-        $this->assertStringContainsString('html:not(.Festoon-off) .CommentPost .Post-side .Post-avatar{anchor-name:--festoon-hat}', $css);
-        $this->assertStringContainsString('html:not(.Festoon-off) .CommentPost .Post-side::before{left:2px;top:-21px;width:60px;height:36px;position-anchor:--festoon-hat;left:calc(anchor(left,0px) + 2px);top:calc(anchor(top,0px) - 21px)}', $css);
+        $side = 'html:not(.Festoon-off) .CommentPost .Post-side';
+        $head = 'html:not(.Festoon-off) .CommentPost .Post-header';
+
+        $this->assertStringContainsString("$side .Post-avatar,$head .Post-avatar{anchor-name:--festoon-hat}", $css);
+        $this->assertStringContainsString("$side::before{inset-inline-start:2px;top:-21px;width:60px;height:36px;inset-inline-start:calc(anchor(start,0px) + 2px);top:calc(anchor(top,0px) - 21px)}", $css);
+        $this->assertStringContainsString("$head::before{inset-inline-start:1px;top:-12px;width:30px;height:18px;inset-inline-start:calc(anchor(start,0px) + 1px);top:calc(anchor(top,0px) - 11px)}", $css);
+        // Right to left: on a phone the avatar is at the link's right, and the drawing is mirrored.
+        $this->assertStringContainsString("$side:dir(rtl)::before,$head:dir(rtl)::before{transform:scaleX(-1)}", $css);
+        $this->assertStringNotContainsString('PostUser-name a::before', $css);
     }
 
     public function test_switched_off_parts_are_left_out(): void
