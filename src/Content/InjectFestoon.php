@@ -21,10 +21,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * - The colours go inline in <head>, after the forum stylesheet, where core
  *   intends inline overrides to win. They are a few hundred bytes.
- * - The decorations are a stylesheet file per look, written to assets/ by
- *   Style\Publisher and cached by the browser like the forum's own CSS. If it
- *   is not there yet (an update before the cache was cleared), the same rules
- *   go inline, so the page is right either way and a request never writes.
+ * - The decorations go inline too, about 3 KB gzipped. As a file they were a
+ *   second render-blocking stylesheet, which Lighthouse charged up to 600 ms
+ *   on mobile even though it loaded beside the forum's own; loading it late
+ *   instead would paint the page bare and add the garland after. Building
+ *   them takes about 0.1 ms.
  * - Falling snow, leaves and the rest are a few dozen empty spans before
  *   </body>, moved by CSS. Only fireworks need a script, and it is added
  *   only on a day that has them.
@@ -92,11 +93,8 @@ class InjectFestoon
     /** @param array<string, bool> $parts */
     protected function decorate(Document $document, Look $look, array $parts): void
     {
-        $path = $this->publisher->stylesheet($look, $parts);
-        $document->head[] = $this->publisher->has($path)
-            ? '<link rel="stylesheet" href="'.e($this->publisher->url($path)).'">'
-            // Rules only: escaped emoji and URL-encoded pictures, never a "<".
-            : '<style id="festoon-decorations">'.Decorations::css($look, $parts).'</style>';
+        // Rules only: escaped emoji and URL-encoded pictures, never a "<".
+        $document->head[] = '<style id="festoon-decorations">'.Decorations::css($look, $parts).'</style>';
 
         if (! $parts['effects']) {
             return;

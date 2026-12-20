@@ -3,10 +3,7 @@
 namespace ErnestDefoe\Festoon\Style;
 
 use ErnestDefoe\Festoon\Config;
-use ErnestDefoe\Festoon\Look\Look;
 use Flarum\Foundation\Event\ClearingCache;
-use Flarum\Settings\Event\Reset;
-use Flarum\Settings\Event\Saved;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Filesystem\Cloud;
@@ -17,16 +14,15 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Writes every look's decoration stylesheet, and the fireworks script, to
- * assets/ — when Festoon is enabled (see PublishOnEnable), when the cache is
- * cleared and when its settings are saved or reset, the same moments core
+ * Writes the fireworks script to assets/ when Festoon is enabled (see
+ * PublishOnEnable) and when the cache is cleared, the same moments core
  * rebuilds its own assets. A page request only links to what is there.
  *
- * Each name carries a hash of everything that shapes the file, including the
- * installed version of Festoon, so a changed setting or an update is a new
- * file and no browser keeps a stale one. Files from before are removed, and
- * the list of what is published is kept in the cache so a page never asks
- * the disk (a remote one is an HTTP call).
+ * The name carries a hash of the installed version, so an update is a new
+ * file and no browser keeps a stale one. Files from before are removed (the
+ * per-look stylesheets of versions before the decorations went inline among
+ * them), and the list of what is published is kept in the cache so a page
+ * never asks the disk (a remote one is an HTTP call).
  */
 class Publisher
 {
@@ -38,7 +34,6 @@ class Publisher
 
     public function __construct(
         Factory $filesystems,
-        protected Config $config,
         protected Files $files,
         protected Cache $cache,
         protected LoggerInterface $log
@@ -48,26 +43,8 @@ class Publisher
 
     public function subscribe(Dispatcher $events): void
     {
-        // A cleared cache also rewrites files of the same name, in case they were changed by hand.
+        // A cleared cache also rewrites a file of the same name, in case it was changed by hand.
         $events->listen(ClearingCache::class, fn () => $this->publishAll(true));
-        $events->listen(Saved::class, function (Saved $event) {
-            if (preg_grep('/^ernestdefoe-festoon\./', array_keys($event->settings))) {
-                $this->publishAll();
-            }
-        });
-        $events->listen(Reset::class, function (Reset $event) {
-            if ($event->extensionId === 'ernestdefoe-festoon') {
-                $this->publishAll();
-            }
-        });
-    }
-
-    /** @param array<string, bool> $parts */
-    public function stylesheet(Look $look, array $parts): string
-    {
-        $hash = substr(md5(json_encode([$look->toArray(), $parts, Config::version()]) ?: ''), 0, 10);
-
-        return self::DIR."/$look->id-$hash.css";
     }
 
     public function fireworks(): string
@@ -102,23 +79,15 @@ class Publisher
     }
 
     /**
-     * Every look, with the forum's current settings, read fresh: the Config
-     * may hold the values from before a save in this request.
      * A file whose name is already there has the same contents, so it is only
      * written again when $force is set. Nothing here may stop core's cache
-     * clear or a settings save: a failure is logged, and pages carry their
-     * decorations inline until the next publish.
+     * clear or a settings save: a failure is logged, and pages carry the
+     * fireworks script inline until the next publish.
      */
     public function publishAll(bool $force = false): void
     {
         try {
-            $config = $this->config->refresh();
-            $parts = $config->parts();
             $files = [];
-
-            foreach ($config->looks() as $look) {
-                $files[$this->stylesheet($look, $parts)] = fn () => Decorations::css($look, $parts);
-            }
 
             if ($script = $this->fireworksSource()) {
                 $files[$this->fireworks()] = fn () => $script;

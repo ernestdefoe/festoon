@@ -155,10 +155,9 @@ and the fireworks pause when the tab is hidden or the banner is scrolled away.
   Festoon on or off.
 - **Under 1 KB of JavaScript** on every page (gzipped). The fireworks script,
   under 2 KB, is added only on days that have fireworks.
-- **Decorations are one cached stylesheet per look**, about 2 KB gzipped,
-  written to your assets folder when Festoon is enabled, when the cache is
-  cleared and when you save its settings, then served like Flarum's own CSS.
-  A page request never writes a file.
+- **No extra stylesheet to wait for.** Today's decorations, about 3 KB
+  gzipped, go inline in the page's head, so they paint with the first frame
+  and add no render-blocking request. A page request never writes a file.
 - **Every animation moves or fades only**, which the browser handles without
   repainting the page. Members whose device asks for less motion get still
   decorations.
