@@ -5,6 +5,7 @@ namespace ErnestDefoe\Festoon\Tests\integration\api;
 use ErnestDefoe\Festoon\Look\Schedule;
 use ErnestDefoe\Festoon\PublishOnEnable;
 use ErnestDefoe\Festoon\Style\Publisher;
+use Flarum\Extend;
 use Flarum\Extension\ExtensionManager;
 use Flarum\Foundation\Event\ClearingCache;
 use Flarum\Settings\Event\Reset;
@@ -82,6 +83,22 @@ class FestoonTest extends TestCase
 
         (new PublishOnEnable())->onEnable($container, $container->make(ExtensionManager::class)->getExtension('ernestdefoe-festoon'));
         $this->assertNotEmpty(preg_grep('/fireworks-[0-9a-f]{10}\.js$/', $this->published()));
+    }
+
+    /**
+     * Publishing on enable opened the assets disk inside enable(), which built
+     * the route tables before any extension's routes were registered: every
+     * extension route in that boot answered 404 (seen in Giveaways' tests,
+     * which enable Festoon beside it).
+     */
+    public function test_enabling_leaves_other_extensions_routes_in_place(): void
+    {
+        $this->extend((new Extend\Routes('api'))->get('/festoon-probe', 'festoon.probe', fn () => new \Laminas\Diactoros\Response\EmptyResponse()));
+
+        $routes = $this->app()->getContainer()->make('flarum.api.routes')->getRoutes();
+
+        $this->assertArrayHasKey('festoon.probe', $routes);
+        $this->assertNotEmpty(preg_grep('/fireworks-[0-9a-f]{10}\.js$/', $this->published()), 'and the files are still published');
     }
 
     /**
